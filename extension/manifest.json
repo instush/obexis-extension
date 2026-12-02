@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Obexis",
+  "version": "1.0.0",
+  "description": "Group Chrome tabs and popups and see each one's network requests side by side. Watches only the tabs you choose, and only while its window is open.",
+  "minimum_chrome_version": "116",
+  "permissions": ["webRequest", "tabs", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open Obexis"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+O" },
+      "description": "Open Obexis"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
