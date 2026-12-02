@@ -50,6 +50,8 @@ curl -s localhost:47990/errors                                  # uncaught excep
 
 ## Known limits
 
+- Requests from a site's service worker arrive with `tabId -1` and only the site's `initiator`. While any grouped tab is open, `capture.js` listens to tab-less requests and files them under every grouped tab/window of that origin (`viaServiceWorker`, shown italic with ⚙). Test it with a local page whose service worker does `respondWith(fetch(e.request))`.
+
 - The floating window is Chrome's Document Picture-in-Picture: about half the screen at most, one at a time, closes with the Obexis window.
 - Response bodies aren't available to extensions (`webRequest`).
 - Capture starts when a tab joins a group; earlier traffic isn't recorded.

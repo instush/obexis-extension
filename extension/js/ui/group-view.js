@@ -9,6 +9,7 @@ import { TabsView } from "./tabs-view.js";
 import { modal } from "./dom.js";
 
 const ROW = 22;
+const requests = (n) => `${formatCount(n)} ${n === 1 ? "request" : "requests"}`;
 
 /** Draws only the rows in view, so long lists stay fast. */
 class VirtualList {
@@ -57,8 +58,8 @@ class VirtualList {
       row.style.transform = `translateY(${index * ROW}px)`;
       row.style.display = "";
       if (row.textContent !== r.name) row.textContent = r.name;
-      row.title = r.url;
-      row.className = `req${r.state === "pending" ? " pending" : ""}${isError(r) ? " error" : ""}${r.type === "main_frame" ? " doc" : ""}${this.isSelected(r) ? " selected" : ""}`;
+      row.title = r.viaServiceWorker ? `${r.url}\nSent by the site's service worker (Chrome doesn't say which tab)` : r.url;
+      row.className = `req${r.state === "pending" ? " pending" : ""}${isError(r) ? " error" : ""}${r.type === "main_frame" ? " doc" : ""}${r.viaServiceWorker ? " sw" : ""}${this.isSelected(r) ? " selected" : ""}`;
     }
     for (; i < this.pool.length; i++) this.pool[i].style.display = "none";
   }
@@ -159,7 +160,7 @@ class Column {
           h("span", { class: `badge ${tint}` }, kind),
           live ? null : h("span", { class: "badge gray" }, "Closed"),
           h("span", { class: "ellipsis" }, detail)),
-        h("div", { class: "column-count" }, shown === total ? `${formatCount(total)} requests` : `${formatCount(shown)} of ${formatCount(total)} requests`)),
+        h("div", { class: "column-count" }, shown === total ? requests(total) : `${formatCount(shown)} of ${requests(total)}`)),
       more);
   }
 

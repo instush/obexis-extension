@@ -70,7 +70,7 @@ export class Sidebar {
     }
     this.status.replaceChildren(
       h("div", { class: "status-main" }, h("span", { class: `dot ${dot}` }), h("span", null, text)),
-      h("div", { class: "muted small" }, `${formatCount(s.traffic.total)} requests captured`));
+      h("div", { class: "muted small" }, `${formatCount(s.traffic.total)} ${s.traffic.total === 1 ? "request" : "requests"} captured`));
   }
 
   async newGroup() {

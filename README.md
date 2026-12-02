@@ -23,6 +23,7 @@ Until Obexis is on the Chrome Web Store:
   - Each group has its own filter field and resource-type filter (All, Fetch/XHR, JS…).
 - **Auto-add** (off by default, per group, in the group's ⋯ menu): popups and new tabs opened from a group member, for example OAuth popups, join the group automatically from their first request.
 - **Capture starts when a tab joins a group.** **Reload Tab** in an empty column captures the page from the start.
+- **Sites with a service worker** (many web apps, such as App Store Connect) send their requests from it rather than from the page, and Chrome doesn't say which tab they're for. Obexis shows them in the column of every grouped tab of that site, in *italics* with a ⚙ mark.
 - **Pop out on top** (the pin button) moves a group's columns into a small window that stays above all other apps. It uses Chrome's Picture-in-Picture: one at a time, and it closes with the Obexis window.
 - **Record** and **Full details** are switches at the bottom of the sidebar:
   - **Full details on:** URL, method, status, all request and response headers (including cookies), request body, remote IP, cache, timing, redirects and errors. Response bodies aren't available to extensions.

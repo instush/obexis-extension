@@ -63,7 +63,6 @@ class App {
     }
     for (const view of this.visibleViews()) view.update(kinds);
     for (const picker of this.pickers) picker.update(kinds);
-    if (kinds.has("traffic") && this.selected && !this.selectedStillListed()) this.select(null);
     this.inspector.update(kinds);
     this.updateTitle();
   }
@@ -103,11 +102,6 @@ class App {
     this.inspector.show(request);
     if (request && !this.store.ui.inspector) this.store.setUI({ inspector: true });
     for (const view of this.visibleViews()) view.redrawSelection?.();
-  }
-
-  selectedStillListed() {
-    const r = this.selected;
-    return this.store.traffic.byTab.get(r.tabId)?.items.includes(r) ?? false;
   }
 
   pipChanged(pip) {
