@@ -463,9 +463,6 @@ input[type="checkbox"]:not([role="switch"]) { accent-color: var(--accent); margi
 .req.pending { color: var(--muted); }
 .req.error { color: var(--red); }
 .req.doc { font-weight: 600; }
-.req.sw { font-style: italic; }
-.req.sw::before { content: "⚙ "; font-style: normal; color: var(--faint); }
-.req.sw.selected::before { color: inherit; }
 .req.selected { background: var(--accent); color: var(--on-accent); }
 
 .empty.popped { display: flex; flex-direction: column; align-items: center; justify-content: center; }

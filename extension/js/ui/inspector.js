@@ -81,10 +81,9 @@ export class Inspector {
     if (r.redirectUrl) general.push(["Redirected To", r.redirectUrl]);
     if (r.ip) general.push(["Remote Address", r.ip]);
     if (r.fromCache) general.push(["Served From", "cache"]);
-    if (r.viaServiceWorker) general.push(["Sent By", `the service worker of ${r.initiator} (Chrome doesn't say which tab)`]);
     general.push(["Type", r.type]);
     if (r.initiator) general.push(["Initiator", r.initiator]);
-    if (!r.viaServiceWorker) general.push(["Frame", r.frameId === 0 ? "main frame" : `frame ${r.frameId}`]);
+    general.push(["Frame", r.frameId === 0 ? "main frame" : `frame ${r.frameId}`]);
     const policy = r.responseHeaders.find((x) => x.name.toLowerCase() === "referrer-policy")?.value;
     if (policy) general.push(["Referrer Policy", policy]);
     this.section("General", {}, this.grid(general));

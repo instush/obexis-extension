@@ -133,12 +133,7 @@ export class TrafficStore {
     return list;
   }
 
-  /**
-   * Records a new request. `targets` files a tab-less request (from a site's
-   * service worker) under the grouped tabs/windows of that site and/or the
-   * Background column: { tabs: [ids], windows: [ids], background: bool }.
-   */
-  begin(d, full, windowId, targets = null) {
+  begin(d, full, windowId) {
     const hop = (this.hops.get(d.requestId) ?? 0) + 1;
     this.hops.set(d.requestId, hop);
     const r = {
@@ -167,18 +162,11 @@ export class TrafficStore {
       end: null,
       redirectUrl: null,
       error: null,
-      viaServiceWorker: !!(targets && (targets.tabs?.length || targets.windows?.length)),
       v: 0,
     };
     this.inFlight.set(d.requestId, r);
-    if (targets) {
-      if (targets.background) this.listForTab(-1).append(r);
-      for (const id of targets.tabs ?? []) this.listForTab(id).append(r);
-      for (const id of targets.windows ?? []) this.listForWindow(id).append(r);
-    } else {
-      this.listForTab(d.tabId).append(r);
-      if (windowId != null) this.listForWindow(windowId).append(r);
-    }
+    this.listForTab(d.tabId).append(r);
+    if (windowId != null) this.listForWindow(windowId).append(r);
     this.total++;
     this.version++;
   }

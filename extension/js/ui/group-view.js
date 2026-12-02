@@ -58,8 +58,8 @@ class VirtualList {
       row.style.transform = `translateY(${index * ROW}px)`;
       row.style.display = "";
       if (row.textContent !== r.name) row.textContent = r.name;
-      row.title = r.viaServiceWorker ? `${r.url}\nSent by the site's service worker (Chrome doesn't say which tab)` : r.url;
-      row.className = `req${r.state === "pending" ? " pending" : ""}${isError(r) ? " error" : ""}${r.type === "main_frame" ? " doc" : ""}${r.viaServiceWorker ? " sw" : ""}${this.isSelected(r) ? " selected" : ""}`;
+      row.title = r.url;
+      row.className = `req${r.state === "pending" ? " pending" : ""}${isError(r) ? " error" : ""}${r.type === "main_frame" ? " doc" : ""}${this.isSelected(r) ? " selected" : ""}`;
     }
     for (; i < this.pool.length; i++) this.pool[i].style.display = "none";
   }

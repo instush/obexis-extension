@@ -18,11 +18,10 @@ export class Capture {
     this.held = new Map();
   }
 
-  /** Open tabs/windows being watched (plus the Background column). */
   get watchingCount() {
     let n = 0;
-    for (const key of this.registrations.keys()) if (key.startsWith("t") || key.startsWith("w")) n++;
-    return n + (this.config?.background ? 1 : 0);
+    for (const key of this.registrations.keys()) if (key !== "follow") n++;
+    return n;
   }
 
   /** Brings the registered listeners in line with the groups and switches. */
@@ -36,11 +35,7 @@ export class Capture {
     for (const tabId of config.tabs) {
       if (this.store.tabWindow.has(tabId) && !config.windows.has(this.store.tabWindow.get(tabId))) desired.set(`t${tabId}`, { tabId });
     }
-    this.config = config;
-    this.serviceWorkerOrigins = this.siteOrigins(config);
-    // Tab-less requests: the Background column, and sites whose service worker
-    // makes the requests for their pages (Chrome reports those with tabId -1).
-    if (config.background || this.serviceWorkerOrigins.size) desired.set("bg", { tabId: -1 });
+    if (config.background) desired.set("bg", { tabId: -1 });
     // Watch for new popups only while a grouped tab or window is actually open.
     if (config.following && [...desired.keys()].some((k) => k !== "bg")) desired.set("follow", null);
 
@@ -63,27 +58,6 @@ export class Capture {
     }
     for (const tabId of this.held.keys()) this.releaseHeld(tabId);
     this.updateBadge();
-  }
-
-  /** origin -> { tabs, windows } for the open grouped tabs, to file service-worker requests by site. */
-  siteOrigins(config) {
-    const origins = new Map();
-    const add = (url, key, id) => {
-      let origin;
-      try { origin = new URL(url).origin; } catch { return; }
-      if (!origin.startsWith("http")) return;
-      if (!origins.has(origin)) origins.set(origin, { tabs: [], windows: [] });
-      const entry = origins.get(origin)[key];
-      if (!entry.includes(id)) entry.push(id);
-    };
-    for (const tabId of config.tabs) {
-      const t = this.store.tabsById.get(tabId);
-      if (t) add(t.url || t.pendingUrl || "", "tabs", tabId);
-    }
-    for (const windowId of config.windows) {
-      for (const t of this.store.windowsById.get(windowId)?.tabs ?? []) add(t.url || t.pendingUrl || "", "windows", windowId);
-    }
-    return origins;
   }
 
   stopAll() {
@@ -221,19 +195,8 @@ export class Capture {
   }
 
   begin(d, full) {
-    if (d.tabId < 0) {
-      // Not tied to a tab: usually a site's service worker. Chrome only says
-      // which site sent it, so it goes to every grouped tab of that site.
-      const site = d.initiator ? this.serviceWorkerOrigins?.get(d.initiator) : null;
-      const background = !!this.config?.background;
-      if (!site && !background) return;
-      if (!this.accept("req", d)) return;
-      this.traffic.begin(d, full, null, { tabs: site?.tabs, windows: site?.windows, background });
-      this.store.trafficChanged(this.schedule);
-      return;
-    }
     if (!this.accept("req", d)) return;
-    const windowId = this.store.tabWindow.get(d.tabId);
+    const windowId = d.tabId >= 0 ? this.store.tabWindow.get(d.tabId) : null;
     this.traffic.begin(d, full, windowId);
     this.store.trafficChanged(this.schedule);
   }
