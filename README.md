@@ -21,7 +21,7 @@ Until Obexis is on the Chrome Web Store:
   - Click a request to see **Headers**, **Payload** and **Timing**.
   - Right-click a request to copy its URL or a cURL command.
   - Each group has its own filter field and resource-type filter (All, Fetch/XHR, JS…).
-- **Popups and new tabs opened from a group member** (for example OAuth popups) join the group automatically, from their first request. Turn this off in the group's ⋯ menu.
+- **Auto-add** (off by default, per group, in the group's ⋯ menu): popups and new tabs opened from a group member, for example OAuth popups, join the group automatically from their first request.
 - **Capture starts when a tab joins a group.** **Reload Tab** in an empty column captures the page from the start.
 - **Pop out on top** (the pin button) moves a group's columns into a small window that stays above all other apps. It uses Chrome's Picture-in-Picture: one at a time, and it closes with the Obexis window.
 - **Record** and **Full details** are switches at the bottom of the sidebar:

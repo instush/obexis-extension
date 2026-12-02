@@ -19,7 +19,7 @@ function normalizeGroup(g) {
     id: g.id ?? newId(),
     name: g.name ?? "Group",
     members: Array.isArray(g.members) ? g.members : [],
-    followOpenedTabs: g.followOpenedTabs ?? true,
+    followOpenedTabs: g.followOpenedTabs ?? false,
     dismissedTabs: Array.isArray(g.dismissedTabs) ? g.dismissedTabs : [],
     columnWidth: g.columnWidth ?? 280,
     filterText: g.filterText ?? "",
@@ -41,7 +41,8 @@ export class Store {
 
     // Groups & settings
     this.groups = [];
-    this.settings = { full: true };
+    /** `version` marks one-time changes already applied to saved data. */
+    this.settings = { full: true, version: 2 };
     this.recording = true;
     this.ui = { selection: "tabs", inspector: false, follow: true };
 
@@ -85,6 +86,13 @@ export class Store {
     const stored = await chrome.storage.local.get(["groups", "settings", "ui"]);
     this.groups = (stored.groups ?? []).map(normalizeGroup);
     Object.assign(this.settings, stored.settings ?? {});
+    // Version 2: auto-adding opened tabs became opt-in. Groups saved before
+    // had it on only because it was the default, so switch it off once.
+    if ((stored.settings?.version ?? 1) < 2) {
+      for (const g of this.groups) g.followOpenedTabs = false;
+      this.settings.version = 2;
+      if (stored.groups?.length) this.save();
+    }
     Object.assign(this.ui, stored.ui ?? {});
     if (this.ui.selection !== "tabs" && !this.group(this.ui.selection)) {
       this.ui.selection = this.groups[0]?.id ?? "tabs";
